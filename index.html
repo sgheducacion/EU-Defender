@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EU Defender - Edición Dorada Multilingüe</title>
+    <style>
+        /* --- VARIABLES DE ESTILO --- */
+        :root {
+            --bg-color: #0a0a0a;
+            --text-color: #ffffff;
+            --neon-gold: #ffd700;
+            --neon-red: #ff003c;
+            --neon-green: #00ff66;
+            --font-main: 'Segoe UI', Roboto, Helvetica, sans-serif;
+        }
+
+        /* --- ESTILOS GLOBALES --- */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: var(--font-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        #app {
+            width: 100%;
+            max-width: 700px;
+            height: 100vh;
+            max-height: 800px;
+            position: relative;
+            background: radial-gradient(circle at center, #111 0%, #000 100%);
+            border: 1px solid #333;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- CLASES DE UTILIDAD --- */
+        .hidden { display: none !important; }
+        .screen { flex: 1; display: flex; flex-direction: column; overflow-y: auto; }
+        .padding-wrap { padding: 20px; flex: 1; display: flex; flex-direction: column; }
+        
+        /* --- TIPOGRAFÍA Y ANIMACIONES --- */
+        h1, h2, h3 { text-align: center; margin-bottom: 20px; font-weight: 300; }
+        h1 { color: var(--neon-gold); text-transform: uppercase; letter-spacing: 4px; text-shadow: 0 0 10px var(--neon-gold); }
+        h2 { color: var(--neon-gold); font-size: 1.5rem; }
+        p { margin-bottom: 15px; line-height: 1.5; color: #ccc; text-align: center; }
+
+        @keyframes pulseGlow {
+            0% { text-shadow: 0 0 5px var(--neon-gold); filter: drop-shadow(0 0 5px var(--neon-gold)); }
+            50% { text-shadow: 0 0 20px var(--neon-gold); filter: drop-shadow(0 0 15px var(--neon-gold)); }
+            100% { text-shadow: 0 0 5px var(--neon-gold); filter: drop-shadow(0 0 5px var(--neon-gold)); }
+        }
+        .animated-logo { animation: pulseGlow 2s infinite; margin: 0 auto 20px auto; display: block; }
+
+        /* --- IMAGEN PANTALLA PRINCIPAL --- */
+        .start-image {
+            width: 100%;
+            max-width: 250px;
+            height: auto;
+            margin: 30px auto 0 auto;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.15);
+            display: block;
+        }
+
+        /* --- FORMULARIO / INPUTS --- */
+        .input-group { width: 100%; max-width: 300px; margin: 0 auto 15px auto; text-align: left; }
+        .input-group label { display: block; color: #aaa; margin-bottom: 5px; font-size: 0.9rem; text-transform: uppercase; }
+        .input-field {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            color: var(--text-color);
+            border: 1px solid #555;
+            padding: 12px 15px;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        .input-field:focus { border-color: var(--neon-gold); box-shadow: 0 0 10px rgba(255, 215, 0, 0.3); }
+
+        /* --- BOTONES --- */
+        .btn {
+            background: rgba(0, 0, 0, 0.5);
+            color: var(--neon-gold);
+            border: 1px solid var(--neon-gold);
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+        .btn:hover { background: rgba(255, 215, 0, 0.15); box-shadow: 0 0 15px var(--neon-gold); }
+        
+        /* --- UI DEL JUEGO (BARRAS Y PUNTUACIÓN) --- */
+        .stats-bar { display: flex; justify-content: space-between; align-items: center; background: #1a1a2e; padding: 15px; border-bottom: 1px solid #333; }
+        .stat { width: 30%; }
+        .stat-label { font-size: 0.8rem; text-transform: uppercase; color: #aaa; margin-bottom: 5px; display: block; }
+        .progress-bg { background: #333; height: 10px; border-radius: 5px; overflow: hidden; }
+        .progress-fill { height: 100%; transition: width 0.3s ease; }
+        #sec-fill { background: var(--neon-gold); box-shadow: 0 0 10px var(--neon-gold); }
+        #priv-fill { background: var(--neon-green); box-shadow: 0 0 10px var(--neon-green); }
+        .points-display { font-size: 1.5rem; font-weight: bold; color: #fff; text-align: center; text-shadow: 0 0 5px #fff; }
+
+        /* --- FONDO TARJETAS DE PREGUNTAS --- */
+        .situation-card { 
+            background: linear-gradient(135deg, rgba(26,26,46,0.9) 0%, rgba(10,10,25,0.95) 100%);
+            border: 1px solid #444; 
+            border-radius: 12px; 
+            padding: 25px; 
+            margin-top: 10px; 
+            flex: 1; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center;
+            box-shadow: inset 0 0 20px rgba(255, 215, 0, 0.03), 0 5px 15px rgba(0,0,0,0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .situation-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255, 215, 0, 0.02) 2px, rgba(255, 215, 0, 0.02) 4px);
+            pointer-events: none;
+        }
+
+        .timer { text-align: center; font-size: 2.5rem; font-weight: bold; color: var(--neon-gold); margin-bottom: 5px; }
+        .level-indicator { text-align: center; color: #888; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 10px; }
+        .feedback-overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(10, 10, 10, 0.95); display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 30px; z-index: 10; text-align: center; }
+        
+        /* --- RESULTADOS FINALES --- */
+        .result-box { background: rgba(255,255,255,0.05); padding: 20px; border-radius: 10px; margin: 15px 0; width: 100%; max-width: 400px; }
+        .result-row { display: flex; justify-content: space-between; font-size: 1.1rem; margin-bottom: 10px; border-bottom: 1px solid #333; padding-bottom: 5px;}
+        .student-data { background: rgba(255, 215, 0, 0.1); border: 1px solid var(--neon-gold); padding: 15px; border-radius: 8px; margin-bottom: 15px; width: 100%; max-width: 400px; text-align: left; }
+        .student-data span { color: var(--neon-gold); font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<!-- AUDIO DEL JUEGO (Enlace directo corregido) -->
+<audio id="bg-music" src="musica.mp3" loop></audio>
+
+<div id="app">
+
+    <!-- 1. PANTALLA DE INICIO -->
+    <div id="screen-start" class="screen">
+        <div class="padding-wrap" style="justify-content: center; align-items: center;">
+            <svg class="animated-logo" width="100" height="120" viewBox="0 0 100 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M50 5L10 25V55C10 80 27 103 50 115C73 103 90 80 90 55V25L50 5Z" stroke="#ffd700" stroke-width="4" fill="rgba(255, 215, 0, 0.1)"/>
+                <circle cx="50" cy="55" r="20" stroke="#ffd700" stroke-width="3"/>
+                <path d="M45 55L50 60L60 45" stroke="#ffd700" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+            <h1 style="margin-bottom: 5px;">EU Defender</h1>
+            <p style="color: var(--neon-gold); font-size: 1.1rem;">Sistema de Defensa Digital</p>
+            <button class="btn" style="max-width: 250px; margin-top: 20px;" onclick="goToUserInfo()">Comenzar / Start</button>
+            <img src="logo.png">
+        </div>
+    </div>
+
+    <!-- 2. PANTALLA DE DATOS DEL ALUMNO -->
+    <div id="screen-user-info" class="screen hidden">
+        <div class="padding-wrap" style="justify-content: center; align-items: center;">
+            <h2 style="font-size: 1.8rem; margin-bottom: 30px;">Identificación de Agente<br><span style="font-size: 1rem; color:#ccc;">Agent Identification</span></h2>
+            
+            <div class="input-group">
+                <label>Nombre / Name:</label>
+                <input type="text" id="input-name" class="input-field" placeholder="Escribe tu nombre..." autocomplete="off">
+            </div>
+            <div class="input-group">
+                <label>Curso / Grade:</label>
+                <input type="text" id="input-course" class="input-field" placeholder="Ej: 1º Bachillerato..." autocomplete="off">
+            </div>
+            <div class="input-group">
+                <label>Grupo / Class Group:</label>
+                <input type="text" id="input-group" class="input-field" placeholder="Ej: A, B, C..." autocomplete="off">
+            </div>
+
+            <button class="btn" style="max-width: 300px; margin-top: 20px;" onclick="saveUserInfo()">Guardar y Continuar</button>
+            <p id="error-msg" style="color: var(--neon-red); margin-top: 10px; display: none;">Por favor, rellena todos los campos.</p>
+        </div>
+    </div>
+
+    <!-- 3. PANTALLA DE IDIOMA -->
+    <div id="screen-language" class="screen hidden">
+        <div class="padding-wrap" style="justify-content: center; align-items: center;">
+            <h2 style="font-size: 2rem; margin-bottom: 10px;">Selecciona tu idioma</h2>
+            <p style="margin-bottom: 40px; color: var(--neon-gold);">Select your language</p>
+            <div style="width: 100%; max-width: 300px;">
+                <button class="btn" onclick="setLanguage('es')">🇪🇸 Español</button>
+                <button class="btn" style="margin-top: 20px;" onclick="setLanguage('en')">🇬🇧 English</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. MENÚ PRINCIPAL -->
+    <div id="screen-menu" class="screen hidden">
+        <div class="padding-wrap" style="justify-content: center; align-items: center;">
+            <h1 id="ui-menu-title" style="font-size: 2rem; margin-bottom: 40px;">Base de Control</h1>
+            <div style="width: 100%; max-width: 300px;">
+                <button class="btn" id="ui-btn-inst" onclick="showScreen('screen-instructions')">ℹ Instrucciones</button>
+                <button class="btn" id="ui-btn-start" style="border-color: var(--neon-green); color: var(--neon-green); font-weight: bold; margin-top: 20px;" onclick="startLevel(1)">▶ Iniciar Misión</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- INSTRUCCIONES -->
+    <div id="screen-instructions" class="screen hidden">
+        <div class="padding-wrap" style="display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100%; text-align: center;">
+            <h2 id="ui-inst-title" style="font-size: 2rem; margin-bottom: 30px;">Instrucciones</h2>
+            <div id="ui-inst-text" style="font-size: 1.2rem; line-height: 1.8; color: #e0e0e0; max-width: 90%;">
+                <p>Trabajas como Defensor Digital Europeo.</p>
+                <p>Tu misión consta de <strong>5 niveles</strong>, cada uno con <strong>5 amenazas</strong> diferentes.</p>
+                <p>Tienes <strong>25 segundos</strong> para analizar cada situación y tomar la decisión correcta.</p>
+                <p style="color: var(--neon-green); margin-top: 20px;">Necesitas al menos un <strong>50% de aciertos</strong> para cumplir la misión.</p>
+            </div>
+            <button class="btn" id="ui-btn-inst-ok" style="max-width: 200px; margin-top: 40px;" onclick="showScreen('screen-menu')">Entendido</button>
+        </div>
+    </div>
+
+    <!-- 5. PANTALLA DE JUEGO -->
+    <div id="screen-game" class="screen hidden">
+        <div class="stats-bar">
+            <div class="stat">
+                <span class="stat-label" id="ui-bar-sec">Seguridad</span>
+                <div class="progress-bg"><div id="sec-fill" class="progress-fill" style="width: 100%;"></div></div>
+            </div>
+            <div class="stat" style="text-align: center;">
+                <span class="stat-label" id="ui-bar-pts" style="color: var(--neon-gold);">Puntos</span>
+                <div class="points-display" id="game-points">0</div>
+            </div>
+            <div class="stat">
+                <span class="stat-label" id="ui-bar-priv" style="text-align: right;">Privacidad</span>
+                <div class="progress-bg"><div id="priv-fill" class="progress-fill" style="width: 100%; float: right;"></div></div>
+            </div>
+        </div>
+
+        <div class="padding-wrap">
+            <div class="level-indicator" id="level-indicator">NIVEL 1 - PREGUNTA 1 DE 5</div>
+            <div class="timer" id="timer">25</div>
+            
+            <div class="situation-card">
+                <h3 id="ui-q-title" style="color: #fff; font-size: 1.2rem; position: relative; z-index: 2;">Analiza la Amenaza:</h3>
+                <p id="question-desc" style="font-size: 1.1rem; color: #ddd; margin-bottom: 30px; position: relative; z-index: 2;">Cargando...</p>
+                <div id="options-container" style="position: relative; z-index: 2;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FEEDBACK ENTRE PREGUNTAS -->
+    <div id="screen-feedback" class="feedback-overlay hidden">
+        <h2 id="feedback-title" style="font-size: 2rem;">Resultado</h2>
+        <p id="feedback-text" style="font-size: 1.2rem; margin: 20px 0; color: #ccc;">Explicación.</p>
+        <p style="font-size: 1.5rem; color: var(--neon-gold); margin-bottom: 30px;"><span id="ui-fb-pts">Puntos totales:</span> <span id="feedback-points">0</span></p>
+        <button id="btn-next-question" class="btn" style="max-width: 300px;" onclick="nextQuestion()">Siguiente Pregunta</button>
+    </div>
+
+    <!-- 6. PANTALLA FINAL -->
+    <div id="screen-final" class="screen hidden">
+        <div class="padding-wrap" style="display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100%; text-align: center;">
+            <h1 id="final-title" style="font-size: 2.2rem;">Evaluación Final</h1>
+            <p id="final-desc" style="font-size: 1.1rem; color: #ccc; margin-bottom: 20px;">Analizando tu desempeño...</p>
+            
+            <!-- CAJA DE DATOS DEL ALUMNO -->
+            <div class="student-data">
+                <div><span>Nombre / Name:</span> <span id="out-name" style="color:#fff; font-weight:normal;"></span></div>
+                <div><span>Curso / Grade:</span> <span id="out-course" style="color:#fff; font-weight:normal;"></span></div>
+                <div><span>Grupo / Class:</span> <span id="out-group" style="color:#fff; font-weight:normal;"></span></div>
+            </div>
+
+            <div class="result-box">
+                <div class="result-row">
+                    <span id="ui-fin-tot">Preguntas Totales:</span>
+                    <span style="font-weight: bold;">25</span>
+                </div>
+                <div class="result-row">
+                    <span id="ui-fin-ok" style="color: var(--neon-green);">Aciertos:</span>
+                    <span id="final-correct" style="color: var(--neon-green); font-weight: bold;">0</span>
+                </div>
+                <div class="result-row">
+                    <span id="ui-fin-fail" style="color: var(--neon-red);">Fallos:</span>
+                    <span id="final-incorrect" style="color: var(--neon-red); font-weight: bold;">0</span>
+                </div>
+                <div class="result-row" style="margin-top: 10px; border-top: 1px solid #555; padding-top: 10px; border-bottom: none;">
+                    <span id="ui-fin-pts" style="color: var(--neon-gold);">Puntuación Final:</span>
+                    <span id="final-points-total" style="color: var(--neon-gold); font-weight: bold; font-size: 1.5rem;">0</span>
+                </div>
+            </div>
+
+            <button id="btn-restart" class="btn" style="max-width: 300px; margin-top: 10px;" onclick="resetToStart()">Volver al Inicio</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // --- ESTADO DEL JUEGO Y DATOS ---
+    let stats = { security: 100, privacy: 100, points: 0 };
+    let correctAnswers = 0, incorrectAnswers = 0;
+    let activeLevel = 1, currentQuestionIndex = 0;
+    let timerInterval, timeLeft = 25;
+    
+    let studentData = { name: "", course: "", group: "" };
+    let currentLang = 'es';
+
+    // --- TEXTOS DE LA INTERFAZ (UI) ---
+    const uiTexts = {
+        es: {
+            menuTitle: "Base de Control", btnInst: "ℹ Instrucciones", btnStart: "▶ Iniciar Misión",
+            instTitle: "Instrucciones", instOk: "Entendido",
+            instText: `<p>Trabajas como Defensor Digital Europeo.</p><p>Tu misión consta de <strong>5 niveles</strong>, cada uno con <strong>5 amenazas</strong> diferentes.</p><p>Tienes <strong>25 segundos</strong> para analizar cada situación y tomar la decisión correcta.</p><p style="color: var(--neon-green); margin-top: 20px;">Necesitas al menos un <strong>50% de aciertos</strong> para cumplir la misión.</p>`,
+            barSec: "Seguridad", barPts: "Puntos", barPriv: "Privacidad",
+            qTitle: "Analiza la Amenaza:", fbPts: "Puntos totales:",
+            btnNext: "Siguiente Pregunta", btnNextLvl: "Pasar al Nivel ", btnEval: "Ver Evaluación Final",
+            timeOut: "¡Tiempo agotado! La amenaza avanzó porque no tomaste una decisión.",
+            finTot: "Preguntas Totales:", finOk: "Aciertos:", finFail: "Fallos:", finPts: "Puntuación Final:",
+            winTitle: "MISIÓN LOGRADA ✅", winDesc: "¡Enhorabuena Defensor! Has acertado el {X}% de las amenazas y mantenido Europa a salvo.", btnWin: "Jugar de Nuevo",
+            loseTitle: "MISIÓN FALLIDA ❌", loseDesc: "Solo has acertado el {X}% (necesitabas 50%). La red ha sido comprometida. Vuelves al inicio.", btnLose: "Reiniciar Misión",
+            lvlWord: "NIVEL", qWord: "PREGUNTA", ofWord: "DE", hitWord: "¡ACIERTO!", missWord: "¡FALLO!"
+        },
+        en: {
+            menuTitle: "Control Base", btnInst: "ℹ Instructions", btnStart: "▶ Start Mission",
+            instTitle: "Instructions", instOk: "Understood",
+            instText: `<p>You work as a European Digital Defender.</p><p>Your mission consists of <strong>5 levels</strong>, each with <strong>5 different threats</strong>.</p><p>You have <strong>25 seconds</strong> to analyze each situation and make the right decision.</p><p style="color: var(--neon-green); margin-top: 20px;">You need at least <strong>50% correct answers</strong> to complete the mission.</p>`,
+            barSec: "Security", barPts: "Points", barPriv: "Privacy",
+            qTitle: "Analyze the Threat:", fbPts: "Total points:",
+            btnNext: "Next Question", btnNextLvl: "Go to Level ", btnEval: "See Final Evaluation",
+            timeOut: "Time's up! The threat advanced because you didn't make a decision.",
+            finTot: "Total Questions:", finOk: "Correct:", finFail: "Incorrect:", finPts: "Final Score:",
+            winTitle: "MISSION ACCOMPLISHED ✅", winDesc: "Congratulations Defender! You stopped {X}% of the threats and kept Europe safe.", btnWin: "Play Again",
+            loseTitle: "MISSION FAILED ❌", loseDesc: "You only stopped {X}% (needed 50%). The network has been compromised. Back to start.", btnLose: "Restart Mission",
+            lvlWord: "LEVEL", qWord: "QUESTION", ofWord: "OF", hitWord: "CORRECT!", missWord: "FAILED!"
+        }
+    };
+
+    // --- BASE DE DATOS DE PREGUNTAS (ES y EN) ---
+    const gameData = {
+        es: {
+            1: {
+                title: "Nivel 1: Privacidad y Contraseñas",
+                questions: [
+                    { desc: "Una app de linterna te pide acceso a tus contactos y micrófono para instalarse.", options: [{ text: "Aceptar para poder usarla", correct: false, pts: -50, fb: "Error. Una linterna no necesita tus contactos. Has cedido datos innecesarios." }, { text: "Denegar permisos y buscar otra", correct: true, pts: 100, fb: "¡Correcto! Hay que aplicar el principio de mínimo privilegio." }] },
+                    { desc: "Estás en una cafetería y te conectas a una red Wi-Fi pública abierta sin contraseña para ver tu cuenta bancaria.", options: [{ text: "Es seguro si la web tiene candado (HTTPS)", correct: false, pts: -50, fb: "Peligroso. En redes abiertas pueden interceptar tu tráfico. Mejor usa datos móviles." }, { text: "Desconectarme y usar mis datos", correct: true, pts: 100, fb: "¡Excelente! Evitaste exponer tus credenciales en una red insegura." }] },
+                    { desc: "Debes crear una contraseña para tu correo. ¿Cuál eliges?", options: [{ text: "MiPerroToby2024!", correct: false, pts: -50, fb: "Es fácil de adivinar si publicas fotos de tu perro en redes sociales." }, { text: "Tr4ct0r_v3rd3#Lluvi4", correct: true, pts: 100, fb: "¡Bien! Una frase de contraseña larga y aleatoria es muy segura." }] },
+                    { desc: "Entras a una web y te sale un banner gigante de 'Aceptar todas las cookies'.", options: [{ text: "Rechazar no esenciales", correct: true, pts: 100, fb: "¡Correcto! El RGPD europeo te da derecho a elegir qué rastreadores permites." }, { text: "Aceptar todo para leer rápido", correct: false, pts: -50, fb: "Al aceptar todo, permites que docenas de empresas rastreen tu navegación." }] },
+                    { desc: "Te vas de vacaciones y quieres subir una foto de tu billete de avión a Instagram.", options: [{ text: "Subirla tapando el código de barras", correct: true, pts: 100, fb: "¡Bien pensado! El código de barras contiene tus datos personales y de reserva." }, { text: "Subirla tal cual, es solo un papel", correct: false, pts: -50, fb: "Error. Cualquiera puede leer el código y cancelar o modificar tu vuelo." }] }
+                ]
+            },
+            2: {
+                title: "Nivel 2: Phishing y Estafas",
+                questions: [
+                    { desc: "Recibes un correo urgente de 'soporte@paypaI.com' (con i mayúscula en lugar de L) diciendo que tu cuenta será bloqueada.", options: [{ text: "Hacer clic urgente para revisar", correct: false, pts: -50, fb: "¡Caíste! Era una dirección falsa. La urgencia es una táctica típica de phishing." }, { text: "Marcar como Spam", correct: true, pts: 100, fb: "¡Buen ojo! Detectaste la suplantación de identidad." }] },
+                    { desc: "Te llega un SMS: 'Correos: Su paquete está retenido. Pague 1,50€ de aduanas aquí: hxxp://correos-tracking.net'.", options: [{ text: "Ignorar y borrar el SMS", correct: true, pts: 100, fb: "¡Correcto! Es la estafa del falso paquete (Smishing)." }, { text: "Pagar porque espero un paquete", correct: false, pts: -50, fb: "Acabas de darle los datos de tu tarjeta a un estafador." }] },
+                    { desc: "Tu supuesto jefe te escribe por WhatsApp pidiendo que le compres tarjetas regalo urgentemente.", options: [{ text: "Comprarlas, es mi jefe", correct: false, pts: -50, fb: "Error. Es la 'Estafa del CEO'. Los estafadores suplantan a superiores." }, { text: "Llamarle para verificar", correct: true, pts: 100, fb: "¡Perfecto! Verificar por otro canal es la mejor defensa." }] },
+                    { desc: "Navegando, sale un aviso: '¡Tu PC tiene 5 virus! Descarga este antivirus gratuito ahora'.", options: [{ text: "Descargarlo para limpiar el PC", correct: false, pts: -50, fb: "¡Fallo! Ese 'antivirus' es en realidad el malware (Scareware)." }, { text: "Cerrar la pestaña", correct: true, pts: 100, fb: "¡Bien hecho! Los navegadores no pueden detectar virus de esa forma." }] },
+                    { desc: "Un amigo te envía un enlace por redes sociales que dice: '¡Mira quién ha muerto! Eres tú en este vídeo'.", options: [{ text: "No abrir, contactar al amigo", correct: true, pts: 100, fb: "Correcto. El amigo ha sido hackeado y el enlace robará tu contraseña." }, { text: "Hacer clic para ver el vídeo", correct: false, pts: -50, fb: "Error. Te pedirá iniciar sesión en una página falsa y robará tu cuenta." }] }
+                ]
+            },
+            3: {
+                title: "Nivel 3: IA y Deepfakes",
+                questions: [
+                    { desc: "Ves un vídeo hiperrealista de un político declarando la guerra. El audio está ligeramente desincronizado con los labios.", options: [{ text: "Compartirlo advirtiendo del peligro", correct: false, pts: -50, fb: "Al compartirlo, ayudas al algoritmo a viralizar el Deepfake." }, { text: "Reportarlo a la plataforma", correct: true, pts: 100, fb: "¡Excelente! Has detectado un Deepfake y actuado para detenerlo." }] },
+                    { desc: "Usas un chatbot de IA para que te ayude a redactar tu currículum. ¿Qué haces?", options: [{ text: "Le paso el CV con mis datos reales", correct: false, pts: -50, fb: "Error. La IA puede guardar y usar tu DNI y teléfono para entrenarse." }, { text: "Borro mis datos personales antes", correct: true, pts: 100, fb: "¡Correcto! Nunca des información sensible a un modelo de IA público." }] },
+                    { desc: "Recibes una llamada de un familiar pidiendo dinero por un accidente. Suena igual, pero la forma de hablar es rara.", options: [{ text: "Colgar y llamarle a su número real", correct: true, pts: 100, fb: "¡Bien hecho! Has evitado una estafa de clonación de voz por IA." }, { text: "Hacerle una transferencia rápido", correct: false, pts: -50, fb: "Caíste en la estafa. Con 3 segundos de audio, la IA puede clonar una voz." }] },
+                    { desc: "Una noticia parece generada por IA y dice que el agua de tu ciudad está contaminada. No hay fuentes oficiales.", options: [{ text: "Avisar a mi familia por WhatsApp", correct: false, pts: -50, fb: "Has contribuido a crear alarma social basada en desinformación." }, { text: "Buscar la noticia en webs fiables", correct: true, pts: 100, fb: "¡Genial! El pensamiento crítico y contrastar fuentes es clave." }] },
+                    { desc: "Ves una imagen de un famoso arrestado, pero notas que tiene 6 dedos en una mano.", options: [{ text: "Es una imagen generada por IA", correct: true, pts: 100, fb: "¡Exacto! Las IA generativas aún cometen errores anatómicos." }, { text: "Debe ser una foto de mala calidad", correct: false, pts: -50, fb: "Fallo. Los dedos extra son signos claros de imágenes IA." }] }
+                ]
+            },
+            4: {
+                title: "Nivel 4: Robo de Datos",
+                questions: [
+                    { desc: "Te enteras de que una web donde estás registrado ha sufrido un hackeo y robado contraseñas.", options: [{ text: "Cambiar la clave en esa web y donde la repito", correct: true, pts: 100, fb: "¡Bien! Reciclar contraseñas es el mayor riesgo." }, { text: "Esperar a que la web lo solucione", correct: false, pts: -50, fb: "Peligro. Los hackers probarán tu clave en tu correo y banco." }] },
+                    { desc: "Te encuentras un USB en el patio del instituto. Quieres saber de quién es.", options: [{ text: "Lo enchufo a mi ordenador escolar", correct: false, pts: -50, fb: "¡Infección! Los USB abandonados suelen contener malware (Baiting)." }, { text: "Lo entrego sin conectarlo", correct: true, pts: 100, fb: "¡Correcto! Nunca conectes dispositivos desconocidos." }] },
+                    { desc: "Una red social extranjera cambia sus términos para vender datos biométricos de europeos.", options: [{ text: "Es ilegal según el RGPD europeo", correct: true, pts: 100, fb: "¡Bien! En Europa, los datos biométricos están hiperprotegidos." }, { text: "Es legal porque es una empresa privada", correct: false, pts: -50, fb: "Falso. Si operan en Europa, deben cumplir las leyes de la UE." }] },
+                    { desc: "Estás escribiendo tu contraseña en el tren y notas que alguien te mira fijamente.", options: [{ text: "Ignorarlo", correct: false, pts: -50, fb: "Peligro. Podría grabarte con el móvil. Te han robado la clave." }, { text: "Ocultar la pantalla o parar", correct: true, pts: 100, fb: "¡Buena decisión! La seguridad física es fundamental." }] },
+                    { desc: "Instalas un juego en el móvil y dice que venderá tu historial de navegación a terceros.", options: [{ text: "Desinstalar el juego", correct: true, pts: 100, fb: "¡Bien! Tus datos valen mucho más que un juego gratuito." }, { text: "Jugar, a mí no me afecta", correct: false, pts: -50, fb: "Error. Esos datos se usan para perfilarte y manipular tu consumo." }] }
+                ]
+            },
+            5: {
+                title: "Nivel 5: Ciberataque Masivo",
+                questions: [
+                    { desc: "Un ransomware ha bloqueado el sistema de los hospitales. Exigen pago en Bitcoin.", options: [{ text: "Restaurar copias de seguridad offline", correct: true, pts: 100, fb: "¡Salvación! Los backups aislados vencen al ransomware." }, { text: "Pagar el rescate para ir rápido", correct: false, pts: -50, fb: "¡Error! Financiar cibercriminales no garantiza recuperar los datos." }] },
+                    { desc: "La red eléctrica sufre un ataque DDoS (miles de peticiones falsas colapsan servidores).", options: [{ text: "Apagar los servidores", correct: false, pts: -50, fb: "¡Apagón! Hiciste el trabajo de los hackers." }, { text: "Activar sistemas de mitigación", correct: true, pts: 100, fb: "¡Correcto! Repartiste la carga y bloqueaste tráfico basura." }] },
+                    { desc: "Una actualización del gobierno dice solucionar una vulnerabilidad 'Día Cero'.", options: [{ text: "Esperar un mes por si da fallos", correct: false, pts: -50, fb: "Muy mal. 'Zero-Day' significa que ya están atacando." }, { text: "Actualizar inmediatamente", correct: true, pts: 100, fb: "¡Bien hecho! Los parches críticos no pueden esperar." }] },
+                    { desc: "Un empleado enfadado está descargando gigas de información de la base de datos europea.", options: [{ text: "Revocar sus credenciales y aislarlo", correct: true, pts: 100, fb: "¡Exacto! Las amenazas internas son muy destructivas." }, { text: "Avisarle por correo de que pare", correct: false, pts: -50, fb: "El empleado se llevó los datos antes de que actuaras." }] },
+                    { desc: "Los atacantes intentan inyectar código malicioso en la base de datos (SQL Injection).", options: [{ text: "Usar contraseñas más largas", correct: false, pts: -50, fb: "Las contraseñas no detienen inyecciones. Base de datos corrompida." }, { text: "Sanitizar los datos de entrada", correct: true, pts: 100, fb: "¡Victoria Total! Evitaste que el código malicioso entrara al sistema." }] }
+                ]
+            }
+        },
+        en: {
+            1: {
+                title: "Level 1: Privacy & Passwords",
+                questions: [
+                    { desc: "A flashlight app asks for access to your contacts and microphone to install.", options: [{ text: "Accept to use it", correct: false, pts: -50, fb: "Error. A flashlight doesn't need your contacts. You leaked unnecessary data." }, { text: "Deny permissions and find another", correct: true, pts: 100, fb: "Correct! You applied the principle of least privilege." }] },
+                    { desc: "You are in a cafe and connect to an open public Wi-Fi without a password to check your bank.", options: [{ text: "It's safe if the site has a padlock (HTTPS)", correct: false, pts: -50, fb: "Dangerous. On open networks, traffic can be intercepted. Use mobile data." }, { text: "Disconnect and use my data", correct: true, pts: 100, fb: "Excellent! You avoided exposing your credentials on an insecure network." }] },
+                    { desc: "You need to create a password for your email. Which do you choose?", options: [{ text: "MyDogToby2024!", correct: false, pts: -50, fb: "Easy to guess if you post pictures of your dog on social media." }, { text: "Gr33n_Tr4ct0r#R4in", correct: true, pts: 100, fb: "Great! A long and random passphrase is very secure." }] },
+                    { desc: "You enter a website and a giant 'Accept all cookies' banner appears.", options: [{ text: "Reject non-essential", correct: true, pts: 100, fb: "Correct! The European GDPR gives you the right to choose which trackers you allow." }, { text: "Accept all to read quickly", correct: false, pts: -50, fb: "By accepting all, you allow dozens of companies to track your browsing." }] },
+                    { desc: "You go on vacation and want to upload a photo of your boarding pass to Instagram.", options: [{ text: "Upload it covering the barcode", correct: true, pts: 100, fb: "Smart! The barcode contains your personal and booking data." }, { text: "Upload it as is, it's just paper", correct: false, pts: -50, fb: "Error. Anyone can read the code and cancel or modify your flight." }] }
+                ]
+            },
+            2: {
+                title: "Level 2: Phishing & Scams",
+                questions: [
+                    { desc: "You receive an urgent email from 'support@paypaI.com' (with capital i instead of L) saying your account will be blocked.", options: [{ text: "Click urgently to check", correct: false, pts: -50, fb: "You fell for it! It was a fake address. Urgency is a typical phishing tactic." }, { text: "Mark as Spam", correct: true, pts: 100, fb: "Good eye! You detected the identity spoofing." }] },
+                    { desc: "You get an SMS: 'Post Office: Your package is held. Pay €1.50 customs here: hxxp://post-tracking.net'.", options: [{ text: "Ignore and delete the SMS", correct: true, pts: 100, fb: "Correct! It's the fake package scam (Smishing)." }, { text: "Pay because I'm expecting a package", correct: false, pts: -50, fb: "You just gave your credit card details to a scammer." }] },
+                    { desc: "Your supposed boss texts you on WhatsApp asking to urgently buy Amazon gift cards.", options: [{ text: "Buy them, it's my boss", correct: false, pts: -50, fb: "Error. It's the 'CEO Fraud'. Scammers impersonate superiors." }, { text: "Call to verify", correct: true, pts: 100, fb: "Perfect! Verifying through another channel is the best defense." }] },
+                    { desc: "Browsing, a warning pops up: 'Your PC has 5 viruses! Download this free antivirus now'.", options: [{ text: "Download to clean the PC", correct: false, pts: -50, fb: "Fail! That 'antivirus' is actually malware (Scareware)." }, { text: "Close the tab", correct: true, pts: 100, fb: "Well done! Browsers cannot detect viruses like that." }] },
+                    { desc: "A friend sends you a link on social media saying: 'Look who died! It's you in this video'.", options: [{ text: "Don't open, contact friend", correct: true, pts: 100, fb: "Correct. Your friend was hacked, the link will steal your password." }, { text: "Click to watch the video", correct: false, pts: -50, fb: "Error. It will ask you to log into a fake page and steal your account." }] }
+                ]
+            },
+            3: {
+                title: "Level 3: AI & Deepfakes",
+                questions: [
+                    { desc: "You see a hyper-realistic video of a politician declaring war. The audio is slightly out of sync with the lips.", options: [{ text: "Share it warning of the danger", correct: false, pts: -50, fb: "By sharing it, you help the algorithm make the Deepfake go viral." }, { text: "Report it to the platform", correct: true, pts: 100, fb: "Excellent! You detected a Deepfake and acted to stop it." }] },
+                    { desc: "You use an AI chatbot to help write your resume. What do you do?", options: [{ text: "Give it the CV with my real data", correct: false, pts: -50, fb: "Error. The AI can save and use your ID and phone to train itself." }, { text: "Delete my personal data first", correct: true, pts: 100, fb: "Correct! Never give sensitive information to a public AI model." }] },
+                    { desc: "You receive a call from a relative asking for money due to an accident. It sounds like them, but the speaking style is weird.", options: [{ text: "Hang up and call their real number", correct: true, pts: 100, fb: "Well done! You avoided an AI voice cloning scam." }, { text: "Make a quick transfer", correct: false, pts: -50, fb: "You fell for the scam. With 3 seconds of audio, AI can clone a voice." }] },
+                    { desc: "A news article looks AI-generated and says your city's water is contaminated. No official sources.", options: [{ text: "Warn my family via WhatsApp", correct: false, pts: -50, fb: "You contributed to creating social panic based on misinformation." }, { text: "Search reliable news sites", correct: true, pts: 100, fb: "Great! Critical thinking and checking sources is key." }] },
+                    { desc: "You see a picture of an arrested celebrity, but you notice they have 6 fingers on one hand.", options: [{ text: "It's an AI-generated image", correct: true, pts: 100, fb: "Exactly! Generative AIs still make anatomical mistakes." }, { text: "Must be a bad quality photo", correct: false, pts: -50, fb: "Fail. Extra fingers are clear signs of AI images." }] }
+                ]
+            },
+            4: {
+                title: "Level 4: Data Theft",
+                questions: [
+                    { desc: "You find out a website where you are registered suffered a hack and passwords were stolen.", options: [{ text: "Change password there and where I repeat it", correct: true, pts: 100, fb: "Good! Reusing passwords is the biggest risk." }, { text: "Wait for the site to fix it", correct: false, pts: -50, fb: "Danger. Hackers will try your password on your email and bank." }] },
+                    { desc: "You find a USB stick in the schoolyard. You want to know whose it is.", options: [{ text: "Plug it into my school computer", correct: false, pts: -50, fb: "Infection! Abandoned USBs often contain malware (Baiting)." }, { text: "Turn it in without connecting it", correct: true, pts: 100, fb: "Correct! Never connect unknown devices." }] },
+                    { desc: "A foreign social network changes terms to sell biometric data of European users.", options: [{ text: "It's illegal under the European GDPR", correct: true, pts: 100, fb: "Good! In Europe, biometric data is hyper-protected." }, { text: "It's legal because it's a private company", correct: false, pts: -50, fb: "False. If they operate in Europe, they must comply with EU laws." }] },
+                    { desc: "You're typing your password on the train and notice someone staring (Shoulder Surfing).", options: [{ text: "Ignore them", correct: false, pts: -50, fb: "Danger. They could be recording you. They stole your key." }, { text: "Hide the screen or stop", correct: true, pts: 100, fb: "Good decision! Physical security is essential." }] },
+                    { desc: "You install a mobile game and it says it will sell your browsing history to third parties.", options: [{ text: "Uninstall the game", correct: true, pts: 100, fb: "Good! Your data is worth much more than a free game." }, { text: "Play, it doesn't affect me", correct: false, pts: -50, fb: "Error. That data is used to profile and manipulate your consumption." }] }
+                ]
+            },
+            5: {
+                title: "Level 5: Massive Cyberattack",
+                questions: [
+                    { desc: "Ransomware blocked the hospital system. They demand payment in Bitcoin.", options: [{ text: "Restore offline backups", correct: true, pts: 100, fb: "Salvation! Isolated backups defeat ransomware." }, { text: "Pay the ransom to be quick", correct: false, pts: -50, fb: "Error! Funding cybercriminals doesn't guarantee data recovery." }] },
+                    { desc: "The power grid suffers a DDoS attack (thousands of fake requests crash servers).", options: [{ text: "Turn off the servers", correct: false, pts: -50, fb: "Blackout! You did the hackers' job." }, { text: "Activate mitigation systems", correct: true, pts: 100, fb: "Correct! You distributed the load and blocked junk traffic." }] },
+                    { desc: "A government update claims to fix a 'Zero-Day' vulnerability.", options: [{ text: "Wait a month in case it has bugs", correct: false, pts: -50, fb: "Very bad. 'Zero-Day' means they are already attacking." }, { text: "Update immediately", correct: true, pts: 100, fb: "Well done! Critical patches cannot wait." }] },
+                    { desc: "An angry employee is downloading gigs of information from the European database.", options: [{ text: "Revoke their credentials and isolate them", correct: true, pts: 100, fb: "Exactly! Insider threats are very destructive." }, { text: "Email them to stop", correct: false, pts: -50, fb: "The employee took the data before you acted." }] },
+                    { desc: "Attackers try to inject malicious code into the database (SQL Injection).", options: [{ text: "Use longer passwords", correct: false, pts: -50, fb: "Passwords don't stop injections. Corrupted database." }, { text: "Sanitize input data", correct: true, pts: 100, fb: "Total Victory! You prevented malicious code from entering the system." }] }
+                ]
+            }
+        }
+    };
+
+    // --- FUNCIONES DE NAVEGACIÓN Y CONFIGURACIÓN ---
+    function showScreen(screenId) {
+        document.querySelectorAll('.screen, .feedback-overlay').forEach(s => s.classList.add('hidden'));
+        document.getElementById(screenId).classList.remove('hidden');
+    }
+
+    function goToUserInfo() {
+        // Al pulsar comenzar, arranca la música y vamos al formulario
+        const music = document.getElementById('bg-music');
+        music.play().catch(e => console.log("Auto-play bloqueado: ", e));
+        showScreen('screen-user-info');
+    }
+
+    function saveUserInfo() {
+        const name = document.getElementById('input-name').value.trim();
+        const course = document.getElementById('input-course').value.trim();
+        const group = document.getElementById('input-group').value.trim();
+        const errorMsg = document.getElementById('error-msg');
+
+        if(name === "" || course === "" || group === "") {
+            errorMsg.style.display = "block";
+        } else {
+            errorMsg.style.display = "none";
+            studentData = { name, course, group };
+            showScreen('screen-language');
+        }
+    }
+
+    function setLanguage(lang) {
+        currentLang = lang;
+        applyTranslations();
+        resetStats();
+        showScreen('screen-menu');
+    }
+
+    function applyTranslations() {
+        const t = uiTexts[currentLang];
+        document.getElementById('ui-menu-title').innerText = t.menuTitle;
+        document.getElementById('ui-btn-inst').innerText = t.btnInst;
+        document.getElementById('ui-btn-start').innerText = t.btnStart;
+        
+        document.getElementById('ui-inst-title').innerText = t.instTitle;
+        document.getElementById('ui-inst-text').innerHTML = t.instText;
+        document.getElementById('ui-btn-inst-ok').innerText = t.instOk;
+
+        document.getElementById('ui-bar-sec').innerText = t.barSec;
+        document.getElementById('ui-bar-pts').innerText = t.barPts;
+        document.getElementById('ui-bar-priv').innerText = t.barPriv;
+        document.getElementById('ui-q-title').innerText = t.qTitle;
+        
+        document.getElementById('ui-fb-pts').innerText = t.fbPts;
+        
+        document.getElementById('final-title').innerText = t.menuTitle; // Reused in final evaluation dynamically
+        document.getElementById('ui-fin-tot').innerText = t.finTot;
+        document.getElementById('ui-fin-ok').innerText = t.finOk;
+        document.getElementById('ui-fin-fail').innerText = t.finFail;
+        document.getElementById('ui-fin-pts').innerText = t.finPts;
+    }
+
+    function resetStats() {
+        stats = { security: 100, privacy: 100, points: 0 };
+        correctAnswers = 0; incorrectAnswers = 0;
+        activeLevel = 1; currentQuestionIndex = 0;
+    }
+
+    // --- LÓGICA DEL JUEGO ---
+    function startLevel(level) {
+        activeLevel = level;
+        currentQuestionIndex = 0;
+        updateUIBars();
+        showScreen('screen-game');
+        loadQuestion();
+    }
+
+    function updateUIBars() {
+        stats.security = Math.max(0, Math.min(100, stats.security));
+        stats.privacy = Math.max(0, Math.min(100, stats.privacy));
+        document.getElementById('sec-fill').style.width = stats.security + '%';
+        document.getElementById('priv-fill').style.width = stats.privacy + '%';
+        document.getElementById('game-points').innerText = stats.points;
+    }
+
+    function loadQuestion() {
+        const levelObj = gameData[currentLang][activeLevel];
+        const questionObj = levelObj.questions[currentQuestionIndex];
+        const t = uiTexts[currentLang];
+        
+        document.getElementById('level-indicator').innerText = `${t.lvlWord} ${activeLevel} - ${t.qWord} ${currentQuestionIndex + 1} ${t.ofWord} 5`;
+        document.getElementById('question-desc').innerText = questionObj.desc;
+        
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+        
+        const options = [...questionObj.options].sort(() => Math.random() - 0.5);
+        
+        options.forEach((opt) => {
+            const btn = document.createElement('button');
+            btn.className = `btn`;
+            btn.innerText = opt.text;
+            btn.onclick = () => handleAnswer(opt.correct, opt.pts, opt.fb);
+            container.appendChild(btn);
+        });
+
+        startTimer(25);
+    }
+
+    function handleAnswer(isCorrect, ptsMod, feedbackText) {
+        clearInterval(timerInterval);
+        const t = uiTexts[currentLang];
+        
+        if (isCorrect) {
+            correctAnswers++; stats.security += 10; stats.privacy += 10;
+        } else {
+            incorrectAnswers++; stats.security -= 20; stats.privacy -= 20;
+        }
+        
+        stats.points += ptsMod;
+        updateUIBars();
+
+        const titleEl = document.getElementById('feedback-title');
+        titleEl.innerText = isCorrect ? t.hitWord : t.missWord;
+        titleEl.style.color = isCorrect ? "var(--neon-green)" : "var(--neon-red)";
+        
+        document.getElementById('feedback-text').innerText = feedbackText;
+        document.getElementById('feedback-points').innerText = stats.points;
+        document.getElementById('screen-feedback').classList.remove('hidden');
+
+        const btnNext = document.getElementById('btn-next-question');
+        if (activeLevel === 5 && currentQuestionIndex === 4) {
+            btnNext.innerText = t.btnEval;
+        } else if (currentQuestionIndex === 4) {
+            btnNext.innerText = t.btnNextLvl + (activeLevel + 1);
+        } else {
+            btnNext.innerText = t.btnNext;
+        }
+    }
+
+    function nextQuestion() {
+        document.getElementById('screen-feedback').classList.add('hidden');
+        currentQuestionIndex++;
+        
+        if (currentQuestionIndex < 5) {
+            loadQuestion();
+        } else {
+            activeLevel++;
+            if (activeLevel <= 5) {
+                currentQuestionIndex = 0;
+                loadQuestion();
+            } else {
+                showFinalScreen();
+            }
+        }
+    }
+
+    function startTimer(seconds) {
+        timeLeft = seconds;
+        const timerEl = document.getElementById('timer');
+        timerEl.innerText = timeLeft;
+        timerEl.style.color = "var(--neon-gold)";
+        
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            timerEl.innerText = timeLeft;
+            if (timeLeft <= 5) timerEl.style.color = "var(--neon-red)";
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                handleAnswer(false, -50, uiTexts[currentLang].timeOut);
+            }
+        }, 1000);
+    }
+
+    // --- PANTALLA FINAL ---
+    function showFinalScreen() {
+        showScreen('screen-final');
+        const t = uiTexts[currentLang];
+        
+        // Mostrar datos del alumno
+        document.getElementById('out-name').innerText = studentData.name;
+        document.getElementById('out-course').innerText = studentData.course;
+        document.getElementById('out-group').innerText = studentData.group;
+
+        document.getElementById('final-correct').innerText = correctAnswers;
+        document.getElementById('final-incorrect').innerText = incorrectAnswers;
+        document.getElementById('final-points-total').innerText = stats.points;
+        
+        const titleEl = document.getElementById('final-title');
+        const descEl = document.getElementById('final-desc');
+        const btnRestart = document.getElementById('btn-restart');
+
+        let percentage = Math.round((correctAnswers/25)*100);
+
+        if (correctAnswers >= 13) {
+            titleEl.innerText = t.winTitle;
+            titleEl.style.color = "var(--neon-green)";
+            descEl.innerText = t.winDesc.replace("{X}", percentage);
+            btnRestart.innerText = t.btnWin;
+            btnRestart.style.borderColor = "var(--neon-green)";
+            btnRestart.style.color = "var(--neon-green)";
+        } else {
+            titleEl.innerText = t.loseTitle;
+            titleEl.style.color = "var(--neon-red)";
+            descEl.innerText = t.loseDesc.replace("{X}", percentage);
+            btnRestart.innerText = t.btnLose;
+            btnRestart.style.borderColor = "var(--neon-red)";
+            btnRestart.style.color = "var(--neon-red)";
+        }
+    }
+
+    function resetToStart() {
+        // Volvemos a pedir idioma y reseteamos, pero los datos del alumno no hace falta borrarlos
+        resetStats();
+        showScreen('screen-language');
+    }
+</script>
+
+</body>
+</html>
